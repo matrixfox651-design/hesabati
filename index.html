@@ -772,6 +772,85 @@
       gap: 9px;
     }
 
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+
+    .grid-3 .input {
+      padding: 10px 8px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .grid-3 label {
+      font-size: 11.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .seg-2 { grid-template-columns: 1fr 1fr; }
+    .seg-4 { grid-template-columns: repeat(4, 1fr); }
+    .seg-4 .seg-btn { font-size: 11.5px; padding: 8px 3px; }
+
+    .seg-btn.active-wholesale {
+      background: #d97706 !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.3);
+    }
+
+    .seg-btn.active-retail {
+      background: #059669 !important;
+      color: #ffffff !important;
+      box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-warn {
+      background: rgba(217, 119, 6, 0.13);
+      color: #b45309;
+      border-color: rgba(217, 119, 6, 0.35);
+    }
+    body[data-theme="dark"] .btn-warn { color: #fbbf24; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--content, #eef2f0);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .check-row input {
+      width: 19px;
+      height: 19px;
+      accent-color: #059669;
+      flex-shrink: 0;
+    }
+
+    .pos-tile.wholesale-mode .pos-tile-price {
+      color: #d97706;
+    }
+    body[data-theme="dark"] .pos-tile.wholesale-mode .pos-tile-price {
+      color: #fbbf24;
+    }
+    .pos-tile.wholesale-mode.in-cart {
+      border-color: #d97706;
+      background: color-mix(in srgb, #d97706 8%, var(--card, #ffffff));
+    }
+    .pos-tile.wholesale-mode .pos-cart-badge {
+      background: #d97706;
+    }
+    .cart-bar.wholesale-mode {
+      background: #d97706;
+      box-shadow: 0 10px 26px rgba(217, 119, 6, 0.34);
+    }
+
     /* Progress bars */
     .cat-row { margin-bottom: 10px; }
     .cat-row:last-child { margin-bottom: 0; }
@@ -1285,6 +1364,10 @@
 
     <!-- ============ VIEW 3: POS (POINT OF SALE) ============ -->
     <section id="view-pos" class="view">
+      <div class="segment seg-2" style="margin-bottom:10px;">
+        <button type="button" class="seg-btn active-retail" data-salemode="retail" onclick="setSaleMode('retail')">بيع قطاعي (مفرق)</button>
+        <button type="button" class="seg-btn" data-salemode="wholesale" onclick="setSaleMode('wholesale')">بيع جملة</button>
+      </div>
       <div class="search-row">
         <input id="posSearch" type="search" class="input" placeholder="ابحث عن صنف أو كود للبيع..." oninput="renderPOS()" />
         <button type="button" class="btn" style="width:auto; white-space:nowrap;" onclick="openQuickSaleItemModal()">+ مبلغ سريع</button>
@@ -1305,6 +1388,7 @@
       <div class="chips" id="ledgerChips">
         <button type="button" class="chip active" data-filter="all" onclick="setLedgerFilter('all')">الكل</button>
         <button type="button" class="chip" data-filter="sale" onclick="setLedgerFilter('sale')">مبيعات</button>
+        <button type="button" class="chip" data-filter="return" onclick="setLedgerFilter('return')">مرتجعات</button>
         <button type="button" class="chip" data-filter="shop_exp" onclick="setLedgerFilter('shop_exp')">مصروف محل</button>
         <button type="button" class="chip" data-filter="personal_exp" onclick="setLedgerFilter('personal_exp')">مصروف شخصي</button>
       </div>
@@ -1334,7 +1418,7 @@
       <div class="card">
         <div class="sec-head">
           <h2 class="sec-title">سجل العمليات</h2>
-          <button type="button" class="sec-link" onclick="openTxModal('shop_exp')">+ مصروف / دخل</button>
+          <button type="button" class="sec-link" onclick="openTxModal('shop_exp')">+ حركة / مرتجع</button>
         </div>
         <div id="ledgerList" class="tx-list"></div>
       </div>
@@ -1520,14 +1604,18 @@
             </select>
           </div>
         </div>
-        <div class="grid-2">
+        <div class="grid-3">
           <div class="field">
-            <label for="itemCost">سعر الشراء (<span class="cur-sym">ج.م</span>)</label>
+            <label for="itemCost">الشراء (<span class="cur-sym">ج.م</span>)</label>
             <input id="itemCost" type="number" step="0.01" min="0" inputmode="decimal" class="input" placeholder="0" oninput="updateItemMarginPreview()" />
           </div>
           <div class="field">
-            <label for="itemPrice">سعر البيع (<span class="cur-sym">ج.م</span>) *</label>
+            <label for="itemPrice">قطاعي (<span class="cur-sym">ج.م</span>) *</label>
             <input id="itemPrice" type="number" step="0.01" min="0.01" inputmode="decimal" class="input" placeholder="0" required oninput="updateItemMarginPreview()" />
+          </div>
+          <div class="field">
+            <label for="itemWholesalePrice">جملة (<span class="cur-sym">ج.م</span>)</label>
+            <input id="itemWholesalePrice" type="number" step="0.01" min="0" inputmode="decimal" class="input" placeholder="اختياري" oninput="updateItemMarginPreview()" />
           </div>
         </div>
         <div id="itemMarginPreview" class="text-muted" style="font-size:12px; margin:-4px 0 10px;"></div>
@@ -1586,7 +1674,7 @@
     <div class="sheet">
       <div class="sheet-handle"></div>
       <div class="sheet-head">
-        <h3 class="sheet-title">مراجعة وإتمام البيع</h3>
+        <h3 class="sheet-title" id="checkoutTitle">مراجعة وإتمام البيع</h3>
         <button type="button" class="close-btn" onclick="closeModal('checkoutBackdrop')" aria-label="إغلاق">×</button>
       </div>
 
@@ -1648,9 +1736,67 @@
         <a id="rcpWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp">إرسال الفاتورة بالواتساب</a>
         <div class="btn-row">
           <button type="button" class="btn" onclick="printReceipt()">طباعة / PDF</button>
-          <button type="button" class="btn btn-primary" onclick="closeReceipt()">فاتورة جديدة</button>
+          <button type="button" class="btn btn-primary" onclick="closeReceipt()">إغلاق / جديد</button>
+        </div>
+        <button type="button" id="rcpReturnBtn" class="btn btn-warn" onclick="openReturnModalFromReceipt()">↩ مرتجع مبيعات من هذه الفاتورة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MODAL: SALES RETURN ============ -->
+  <div id="returnBackdrop" class="backdrop" onclick="if(event.target===this) closeModal('returnBackdrop')">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 class="sheet-title" id="retModalTitle">مرتجع مبيعات</h3>
+        <button type="button" class="close-btn" onclick="closeModal('returnBackdrop')" aria-label="إغلاق">×</button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <span class="text-muted" style="font-size:12.5px;">اختر كمية الأصناف المرتجعة:</span>
+        <button type="button" class="sec-link" onclick="returnAllRemaining()">إرجاع الباقي كله</button>
+      </div>
+
+      <div class="card" style="padding:10px 12px; margin-bottom:12px;">
+        <div id="returnLines"></div>
+      </div>
+
+      <label class="check-row">
+        <input id="retRestock" type="checkbox" checked />
+        <span>إرجاع الكمية للمخزون (أُلغِها لو الصنف تالف)</span>
+      </label>
+
+      <div class="field">
+        <label>طريقة رد المبلغ للعميل</label>
+        <div class="segment" style="margin-bottom:0;">
+          <button type="button" class="seg-btn active" data-retmethod="cash" onclick="setReturnMethod('cash')">كاش</button>
+          <button type="button" class="seg-btn" data-retmethod="transfer" onclick="setReturnMethod('transfer')">تحويل</button>
+          <button type="button" class="seg-btn" data-retmethod="credit" onclick="setReturnMethod('credit')">خصم من الدين</button>
         </div>
       </div>
+
+      <div class="field" id="retCustomerWrap" style="display:none;">
+        <label for="retCustomer">اسم العميل (لخصم المرتجع من حسابه) *</label>
+        <input id="retCustomer" type="text" class="input" list="existingContacts" placeholder="اسم العميل" />
+      </div>
+
+      <div class="field">
+        <label for="retReason">سبب المرتجع (اختياري)</label>
+        <input id="retReason" type="text" class="input" list="retReasonsList" placeholder="مثال: استبدال / تالف / طلب العميل" />
+        <datalist id="retReasonsList">
+          <option value="طلب العميل"></option>
+          <option value="استبدال"></option>
+          <option value="تالف / عيب صناعة"></option>
+          <option value="خطأ في الفاتورة"></option>
+        </datalist>
+      </div>
+
+      <div class="card" style="padding:10px 12px; margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-size:13.5px; font-weight:700;">إجمالي المرتجع:</span>
+        <strong id="retTotalAmount" class="text-amber" style="font-size:19px; direction:ltr;">0 ج.م</strong>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="submitReturn()">تأكيد المرتجع وحفظ</button>
     </div>
   </div>
 
@@ -1664,10 +1810,11 @@
       </div>
       <form onsubmit="submitTx(event)">
         <input type="hidden" id="txEditId" />
-        <div class="segment" style="margin-bottom:14px;">
-          <button type="button" class="seg-btn" data-txtype="sale" onclick="setTxType('sale')">مبيعات / دخل</button>
+        <div class="segment seg-4" style="margin-bottom:14px;">
+          <button type="button" class="seg-btn" data-txtype="sale" onclick="setTxType('sale')">مبيعات</button>
           <button type="button" class="seg-btn" data-txtype="shop_exp" onclick="setTxType('shop_exp')">مصروف محل</button>
           <button type="button" class="seg-btn" data-txtype="personal_exp" onclick="setTxType('personal_exp')">شخصي</button>
+          <button type="button" class="seg-btn" data-txtype="return" onclick="setTxType('return')">مرتجع</button>
         </div>
         <div class="field">
           <label for="txAmount">المبلغ (<span class="cur-sym">ج.م</span>)</label>
@@ -1781,14 +1928,21 @@
 
     const CATEGORIES = {
       sale: ['مبيعات فاتورة', 'مبيعات كاش', 'تحصيل آجل', 'خدمات', 'إيراد إضافي', 'أخرى'],
+      return: ['مرتجع فاتورة', 'طلب العميل', 'استبدال', 'تالف / عيب صناعة', 'خطأ في الفاتورة', 'مرتجع أخرى'],
       shop_exp: ['بضاعة ومشتريات', 'إيجار المحل', 'كهرباء ومياه', 'رواتب وعمال', 'شحن ومواصلات', 'صيانة', 'أخرى'],
       personal_exp: ['أكل وطلبات', 'مواصلات وبنزين', 'فواتير وموبايل', 'بيت وأسرة', 'صحة وعلاج', 'التزامات وأقساط', 'شخصي متنوع']
     };
 
     const TYPE_META = {
       sale: { label: 'مبيعات', sign: '+', cls: 'ico-green', amtCls: 'text-green', icon: '↗' },
+      return: { label: 'مرتجع مبيعات', sign: '−', cls: 'ico-amber', amtCls: 'text-amber', icon: '↩' },
       shop_exp: { label: 'مصروف محل', sign: '−', cls: 'ico-red', amtCls: 'text-red', icon: '↙' },
       personal_exp: { label: 'شخصي', sign: '−', cls: 'ico-blue', amtCls: 'text-red', icon: '↙' }
+    };
+
+    const SALE_MODE_LABEL = {
+      retail: 'قطاعي',
+      wholesale: 'جملة'
     };
 
     const PAY_LABEL = {
@@ -1806,7 +1960,11 @@
     let activeDebtType = 'in';
     let activeContactId = null;
     let activePayMethod = 'cash';
-    let cart = []; // [{ itemId|null, name, price, cost, qty, unit }]
+    let activeSaleMode = 'retail'; // 'retail' | 'wholesale'
+    let activeReceiptInvId = null;
+    let returnDraft = []; // [{ lineIdx, name, unit, price, cost, remaining, qty }]
+    let activeReturnMethod = 'cash';
+    let cart = []; // [{ itemId|null, name, price, cost, qty, unit, isCustom }]
 
     function todayISO() {
       const d = new Date();
@@ -1829,12 +1987,12 @@
 
     function makeSampleItems() {
       return [
-        { id: 'i1', name: 'شاحن سريع Type-C', category: 'إلكترونيات وإكسسوارات', unit: 'قطعة', cost: 110, price: 180, qty: 14, minQty: 4, sku: '101' },
-        { id: 'i2', name: 'جراب شفاف آيفون 12 برو', category: 'إلكترونيات وإكسسوارات', unit: 'قطعة', cost: 45, price: 95, qty: 2, minQty: 3, sku: '102' },
-        { id: 'i3', name: 'سكر أبيض 1 كجم', category: 'مأكولات وبقالة', unit: 'كيس', cost: 31, price: 38, qty: 28, minQty: 6, sku: '201' },
-        { id: 'i4', name: 'زيت طعام 800 مل', category: 'مأكولات وبقالة', unit: 'زجاجة', cost: 58, price: 70, qty: 10, minQty: 4, sku: '202' },
-        { id: 'i5', name: 'سماعة بلوتوث', category: 'إلكترونيات وإكسسوارات', unit: 'قطعة', cost: 260, price: 390, qty: 0, minQty: 2, sku: '103' },
-        { id: 'i6', name: 'مناديل سحب 550 منديل', category: 'منظفات', unit: 'علبة', cost: 22, price: 32, qty: 18, minQty: 5, sku: '301' }
+        { id: 'i1', name: 'شاحن سريع Type-C', category: 'إلكترونيات وإكسسوارات', unit: 'قطعة', cost: 110, price: 180, wholesalePrice: 145, qty: 14, minQty: 4, sku: '101' },
+        { id: 'i2', name: 'جراب شفاف آيفون 12 برو', category: 'إلكترونيات وإكسسوارات', unit: 'قطعة', cost: 45, price: 95, wholesalePrice: 70, qty: 2, minQty: 3, sku: '102' },
+        { id: 'i3', name: 'سكر أبيض 1 كجم', category: 'مأكولات وبقالة', unit: 'كيس', cost: 31, price: 38, wholesalePrice: 34, qty: 28, minQty: 6, sku: '201' },
+        { id: 'i4', name: 'زيت طعام 800 مل', category: 'مأكولات وبقالة', unit: 'زجاجة', cost: 58, price: 70, wholesalePrice: 64, qty: 10, minQty: 4, sku: '202' },
+        { id: 'i5', name: 'سماعة بلوتوث', category: 'إلكترونيات وإكسسوارات', unit: 'قطعة', cost: 260, price: 390, wholesalePrice: 325, qty: 0, minQty: 2, sku: '103' },
+        { id: 'i6', name: 'مناديل سحب 550 منديل', category: 'منظفات', unit: 'علبة', cost: 22, price: 32, wholesalePrice: 27, qty: 18, minQty: 5, sku: '301' }
       ];
     }
 
@@ -1863,8 +2021,10 @@
             total: 350,
             costTotal: 220,
             profit: 130,
+            priceMode: 'retail',
+            returns: [],
             lines: [
-              { name: 'شاحن سريع Type-C', qty: 2, price: 180, unit: 'قطعة' }
+              { itemId: 'i1', name: 'شاحن سريع Type-C', qty: 2, price: 180, cost: 110, unit: 'قطعة', returnedQty: 0 }
             ]
           },
           {
@@ -1874,20 +2034,22 @@
             time: '02:15 م',
             customer: 'أحمد محمود',
             payMethod: 'credit',
-            subtotal: 290,
+            priceMode: 'wholesale',
+            subtotal: 215,
             discount: 0,
-            total: 290,
+            total: 215,
             costTotal: 155,
-            profit: 135,
+            profit: 60,
+            returns: [],
             lines: [
-              { name: 'شاحن سريع Type-C', qty: 1, price: 180, unit: 'قطعة' },
-              { name: 'جراب شفاف آيفون 12 برو', qty: 1, price: 95, unit: 'قطعة' }
+              { itemId: 'i1', name: 'شاحن سريع Type-C', qty: 1, price: 145, cost: 110, unit: 'قطعة', returnedQty: 0 },
+              { itemId: 'i2', name: 'جراب شفاف آيفون 12 برو', qty: 1, price: 70, cost: 45, unit: 'قطعة', returnedQty: 0 }
             ]
           }
         ],
         transactions: [
           { id: uid(), type: 'sale', amount: 350, profit: 130, category: 'مبيعات فاتورة', title: 'فاتورة #1001 (كاش)', date: todayISO(), invoiceId: 'inv1' },
-          { id: uid(), type: 'sale', amount: 290, profit: 135, category: 'مبيعات فاتورة', title: 'فاتورة #1002 — أحمد محمود (آجل)', date: todayISO(), invoiceId: 'inv2' },
+          { id: uid(), type: 'sale', amount: 215, profit: 60, category: 'مبيعات فاتورة', title: 'فاتورة #1002 — أحمد محمود (جملة • آجل)', date: todayISO(), invoiceId: 'inv2' },
           { id: uid(), type: 'shop_exp', amount: 650, category: 'بضاعة ومشتريات', title: 'تكميل بضاعة', date: todayISO() },
           { id: uid(), type: 'sale', amount: 1450, profit: 420, category: 'مبيعات كاش', title: 'مبيعات أمس', date: shiftDaysISO(-1) },
           { id: uid(), type: 'shop_exp', amount: 300, category: 'كهرباء ومياه', title: 'شحن كارت الكهرباء', date: shiftDaysISO(-1) },
@@ -1905,7 +2067,7 @@
             side: 'in',
             entries: [
               { id: uid(), kind: 'add', amount: 1000, note: 'بضاعة بالآجل', date: shiftDaysISO(-4) },
-              { id: uid(), kind: 'add', amount: 290, note: 'فاتورة #1002', date: todayISO() },
+              { id: uid(), kind: 'add', amount: 215, note: 'فاتورة #1002', date: todayISO() },
               { id: uid(), kind: 'payment', amount: 400, note: 'دفعة كاش', date: shiftDaysISO(-1) }
             ]
           },
@@ -1942,11 +2104,32 @@
 
     function migrateState(parsed) {
       if (!Array.isArray(parsed.items)) parsed.items = parsed.isDemo ? makeSampleItems() : [];
+      parsed.items.forEach(it => {
+        if (typeof it.wholesalePrice === 'undefined') it.wholesalePrice = 0;
+      });
       if (!Array.isArray(parsed.invoices)) parsed.invoices = [];
+      parsed.invoices.forEach(inv => {
+        if (!inv.priceMode) inv.priceMode = 'retail';
+        if (!Array.isArray(inv.returns)) inv.returns = [];
+        if (Array.isArray(inv.lines)) {
+          inv.lines.forEach(l => {
+            if (typeof l.returnedQty !== 'number') l.returnedQty = 0;
+          });
+        }
+      });
       if (!parsed.nextInvoiceNo) parsed.nextInvoiceNo = 1001 + parsed.invoices.length;
       if (!parsed.settings) parsed.settings = { bizName: 'دفتر حساباتي', bizPhone: '', currency: 'ج.م', theme: 'auto' };
       if (typeof parsed.settings.bizPhone !== 'string') parsed.settings.bizPhone = '';
       return parsed;
+    }
+
+    function getItemEffectivePrice(it, mode) {
+      if (mode === 'wholesale' && Number(it.wholesalePrice) > 0) return Number(it.wholesalePrice);
+      return Number(it.price);
+    }
+
+    function isExpenseType(type) {
+      return type === 'shop_exp' || type === 'personal_exp';
     }
 
     function loadState() {
@@ -2065,9 +2248,13 @@
     function renderHome() {
       const m = currentMonthISO();
       const monthTx = state.transactions.filter(t => (t.date || '').startsWith(m));
-      const income = monthTx.filter(t => t.type === 'sale').reduce((s, t) => s + Number(t.amount), 0);
-      const expense = monthTx.filter(t => t.type !== 'sale').reduce((s, t) => s + Number(t.amount), 0);
-      const profit = monthTx.filter(t => t.type === 'sale').reduce((s, t) => s + Number(t.profit || 0), 0);
+      const grossSales = monthTx.filter(t => t.type === 'sale').reduce((s, t) => s + Number(t.amount), 0);
+      const returnsSum = monthTx.filter(t => t.type === 'return').reduce((s, t) => s + Number(t.amount), 0);
+      const income = grossSales - returnsSum;
+      const expense = monthTx.filter(t => isExpenseType(t.type)).reduce((s, t) => s + Number(t.amount), 0);
+      const saleProfit = monthTx.filter(t => t.type === 'sale').reduce((s, t) => s + Number(t.profit || 0), 0);
+      const retProfitRev = monthTx.filter(t => t.type === 'return').reduce((s, t) => s + Number(t.profitReversal || 0), 0);
+      const profit = saleProfit - retProfitRev;
       const net = income - expense;
 
       const d = new Date();
@@ -2123,7 +2310,9 @@
         : `openTxModal('${esc(t.type)}', '${esc(t.id)}')`;
       const profitSub = (t.type === 'sale' && Number(t.profit) > 0)
         ? `<div class="tx-sub text-green">ربح: ${fmtNum(t.profit)}</div>`
-        : (t.invoiceId ? '<div class="tx-sub">عرض الفاتورة</div>' : '');
+        : (t.type === 'return' && t.invoiceId
+            ? '<div class="tx-sub text-amber">عرض الفاتورة</div>'
+            : (t.invoiceId ? '<div class="tx-sub">عرض الفاتورة</div>' : ''));
       return `
         <div class="tx-item" onclick="${onClick}">
           <div class="tx-left">
@@ -2149,8 +2338,10 @@
         const dt = new Date();
         dt.setDate(dt.getDate() - i);
         const label = dt.toLocaleDateString('ar-EG', { weekday: 'short' }).slice(0, 4);
-        const sale = state.transactions.filter(t => t.date === iso && t.type === 'sale').reduce((s, t) => s + Number(t.amount), 0);
-        const exp = state.transactions.filter(t => t.date === iso && t.type !== 'sale').reduce((s, t) => s + Number(t.amount), 0);
+        const saleGross = state.transactions.filter(t => t.date === iso && t.type === 'sale').reduce((s, t) => s + Number(t.amount), 0);
+        const retDay = state.transactions.filter(t => t.date === iso && t.type === 'return').reduce((s, t) => s + Number(t.amount), 0);
+        const sale = Math.max(0, saleGross - retDay);
+        const exp = state.transactions.filter(t => t.date === iso && isExpenseType(t.type)).reduce((s, t) => s + Number(t.amount), 0);
         days.push({ iso, label, sale, exp });
       }
       const maxVal = Math.max(100, ...days.map(d => Math.max(d.sale, d.exp)));
@@ -2218,6 +2409,7 @@
           ? '<span class="pill pill-red">نفذ</span>'
           : (qty <= min ? `<span class="pill pill-amber">قليل</span>` : `<span class="pill pill-green">متاح</span>`);
         const profit = Number(it.cost) > 0 ? Number(it.price) - Number(it.cost) : 0;
+        const hasWs = Number(it.wholesalePrice) > 0;
         return `
           <div class="item-card">
             <div class="item-main" onclick="openItemModal('${esc(it.id)}')">
@@ -2228,8 +2420,9 @@
                 ${stockBadge}
               </div>
               <div class="item-meta" style="margin-top:3px;">
-                <strong class="text-green">بيع: ${fmtMoney(it.price)}</strong>
-                ${Number(it.cost) > 0 ? `<span>• شراء: ${fmtNum(it.cost)} • ربح: ${fmtNum(profit)}</span>` : ''}
+                <strong class="text-green">قطاعي: ${fmtNum(it.price)}</strong>
+                ${hasWs ? `<strong class="text-amber">• جملة: ${fmtNum(it.wholesalePrice)}</strong>` : ''}
+                ${Number(it.cost) > 0 ? `<span>• شراء: ${fmtNum(it.cost)} (ربح ${fmtNum(profit)})</span>` : ''}
               </div>
             </div>
             <div class="item-side">
@@ -2256,16 +2449,24 @@
     function updateItemMarginPreview() {
       const cost = parseFloat(document.getElementById('itemCost').value) || 0;
       const price = parseFloat(document.getElementById('itemPrice').value) || 0;
+      const ws = parseFloat(document.getElementById('itemWholesalePrice').value) || 0;
       const el = document.getElementById('itemMarginPreview');
+      const parts = [];
       if (cost > 0 && price > 0) {
-        const profit = price - cost;
-        const pct = Math.round((profit / cost) * 100);
-        el.innerHTML = profit >= 0
-          ? `صافي ربح القطعة: <strong class="text-green">${fmtMoney(profit)} (${pct}%)</strong>`
-          : `تنبيه: سعر البيع أقل من الشراء بـ <strong class="text-red">${fmtMoney(Math.abs(profit))}</strong>`;
-      } else {
-        el.textContent = '';
+        const p = price - cost;
+        const pct = Math.round((p / cost) * 100);
+        parts.push(p >= 0
+          ? `ربح قطاعي: <strong class="text-green">${fmtNum(p)} (${pct}%)</strong>`
+          : `قطاعي أقل من الشراء بـ <strong class="text-red">${fmtNum(Math.abs(p))}</strong>`);
       }
+      if (cost > 0 && ws > 0) {
+        const wp = ws - cost;
+        const wpct = Math.round((wp / cost) * 100);
+        parts.push(wp >= 0
+          ? `ربح جملة: <strong class="text-amber">${fmtNum(wp)} (${wpct}%)</strong>`
+          : `جملة أقل من الشراء بـ <strong class="text-red">${fmtNum(Math.abs(wp))}</strong>`);
+      }
+      el.innerHTML = parts.join(' • ');
     }
 
     function openItemModal(editId) {
@@ -2280,6 +2481,7 @@
         document.getElementById('itemUnit').value = it.unit || 'قطعة';
         document.getElementById('itemCost').value = it.cost || '';
         document.getElementById('itemPrice').value = it.price;
+        document.getElementById('itemWholesalePrice').value = Number(it.wholesalePrice) > 0 ? it.wholesalePrice : '';
         document.getElementById('itemQty').value = it.qty;
         document.getElementById('itemMinQty').value = it.minQty ?? 3;
         document.getElementById('itemSku').value = it.sku || '';
@@ -2291,6 +2493,7 @@
         document.getElementById('itemUnit').value = 'قطعة';
         document.getElementById('itemCost').value = '';
         document.getElementById('itemPrice').value = '';
+        document.getElementById('itemWholesalePrice').value = '';
         document.getElementById('itemQty').value = '10';
         document.getElementById('itemMinQty').value = '3';
         document.getElementById('itemSku').value = '';
@@ -2309,6 +2512,7 @@
       const unit = document.getElementById('itemUnit').value;
       const cost = parseFloat(document.getElementById('itemCost').value) || 0;
       const price = parseFloat(document.getElementById('itemPrice').value);
+      const wholesalePrice = parseFloat(document.getElementById('itemWholesalePrice').value) || 0;
       const qty = parseFloat(document.getElementById('itemQty').value);
       const minQty = parseInt(document.getElementById('itemMinQty').value, 10);
       const sku = document.getElementById('itemSku').value.trim();
@@ -2321,6 +2525,7 @@
         unit,
         cost,
         price,
+        wholesalePrice,
         qty: Math.max(0, qty),
         minQty: isNaN(minQty) ? 3 : Math.max(0, minQty),
         sku
@@ -2357,6 +2562,32 @@
       renderPOS();
     }
 
+    function setSaleMode(mode) {
+      activeSaleMode = mode;
+      document.querySelectorAll('[data-salemode]').forEach(b => {
+        b.classList.remove('active-retail', 'active-wholesale');
+        if (b.dataset.salemode === mode) {
+          b.classList.add(mode === 'wholesale' ? 'active-wholesale' : 'active-retail');
+        }
+      });
+      // Live update prices for inventory items already in the cart
+      if (cart.length) {
+        let changed = 0;
+        cart.forEach(c => {
+          if (c.itemId) {
+            const it = state.items.find(x => x.id === c.itemId);
+            if (it) {
+              const np = getItemEffectivePrice(it, mode);
+              if (np !== c.price) { c.price = np; changed++; }
+            }
+          }
+        });
+        if (changed > 0) showToast(`تم تحديث الأسعار إلى ${SALE_MODE_LABEL[mode]}`);
+      }
+      renderPOS();
+      renderCartBar();
+    }
+
     function renderPOS() {
       const cats = ['all', ...Array.from(new Set(state.items.map(i => i.category || 'عام')))];
       document.getElementById('posCatChips').innerHTML = cats.map(c =>
@@ -2376,17 +2607,23 @@
         return;
       }
 
+      const isWs = activeSaleMode === 'wholesale';
       grid.innerHTML = list.map(it => {
         const line = cart.find(c => c.itemId === it.id);
         const inCartQty = line ? line.qty : 0;
         const stock = Number(it.qty);
+        const effPrice = getItemEffectivePrice(it, activeSaleMode);
+        const fallbackNote = (isWs && !(Number(it.wholesalePrice) > 0)) ? '<div class="text-muted" style="font-size:10.5px;margin-top:-3px;">سعر قطاعي</div>' : '';
         const stockCls = stock <= 0 ? 'pill-red' : (stock <= Number(it.minQty ?? 3) ? 'pill-amber' : 'pill-gray');
         return `
-          <button type="button" class="pos-tile ${inCartQty > 0 ? 'in-cart' : ''} ${stock <= 0 ? 'out-of-stock' : ''}" onclick="addToCart('${esc(it.id)}')">
+          <button type="button" class="pos-tile ${isWs ? 'wholesale-mode' : ''} ${inCartQty > 0 ? 'in-cart' : ''} ${stock <= 0 ? 'out-of-stock' : ''}" onclick="addToCart('${esc(it.id)}')">
             ${inCartQty > 0 ? `<span class="pos-cart-badge">${inCartQty}</span>` : ''}
-            <div class="pos-tile-name">${esc(it.name)}</div>
+            <div>
+              <div class="pos-tile-name">${esc(it.name)}</div>
+              ${fallbackNote}
+            </div>
             <div class="pos-tile-foot">
-              <span class="pos-tile-price">${fmtNum(it.price)} ${esc(state.settings.currency)}</span>
+              <span class="pos-tile-price">${fmtNum(effPrice)} ${esc(state.settings.currency)}</span>
               <span class="pill ${stockCls}">${stock <= 0 ? 'نفذ' : fmtNum(stock) + ' ' + esc(it.unit || 'ق')}</span>
             </div>
           </button>
@@ -2410,10 +2647,11 @@
         cart.push({
           itemId: it.id,
           name: it.name,
-          price: Number(it.price),
+          price: getItemEffectivePrice(it, activeSaleMode),
           cost: Number(it.cost || 0),
           qty: 1,
-          unit: it.unit || 'قطعة'
+          unit: it.unit || 'قطعة',
+          isCustom: false
         });
       }
       renderPOS();
@@ -2452,8 +2690,9 @@
       const bar = document.getElementById('cartBar');
       const activeTab = document.querySelector('.view.active')?.id;
       const count = cart.reduce((s, c) => s + Number(c.qty), 0);
+      bar.classList.toggle('wholesale-mode', activeSaleMode === 'wholesale');
       if (count > 0 && activeTab === 'view-pos') {
-        document.getElementById('cartCount').textContent = fmtNum(count);
+        document.getElementById('cartCount').textContent = `${fmtNum(count)} • ${SALE_MODE_LABEL[activeSaleMode]}`;
         document.getElementById('cartTotal').textContent = fmtMoney(cartSubtotal());
         bar.classList.add('show');
       } else {
@@ -2477,6 +2716,7 @@
 
     function openCheckoutModal() {
       if (!cart.length) return;
+      document.getElementById('checkoutTitle').textContent = `إتمام البيع (${SALE_MODE_LABEL[activeSaleMode]})`;
       document.getElementById('coDiscount').value = '0';
       document.getElementById('coCustomer').value = '';
       document.getElementById('coPhone').value = '';
@@ -2578,24 +2818,35 @@
         customer: customerInput || 'عميل نقدي',
         phone: phoneInput,
         payMethod: activePayMethod,
+        priceMode: activeSaleMode,
         subtotal,
         discount,
         total,
         costTotal,
         profit,
-        lines: cart.map(c => ({ name: c.name, qty: c.qty, price: c.price, unit: c.unit }))
+        returns: [],
+        lines: cart.map(c => ({
+          itemId: c.itemId || null,
+          name: c.name,
+          qty: c.qty,
+          price: c.price,
+          cost: Number(c.cost || 0),
+          unit: c.unit,
+          returnedQty: 0
+        }))
       };
       state.invoices.push(inv);
 
       // Record sales transaction
       const payLabelShort = activePayMethod === 'cash' ? 'كاش' : (activePayMethod === 'transfer' ? 'تحويل' : 'آجل');
+      const modeShort = SALE_MODE_LABEL[activeSaleMode];
       state.transactions.push({
         id: uid(),
         type: 'sale',
         amount: total,
         profit,
         category: 'مبيعات فاتورة',
-        title: `فاتورة #${invNo}${customerInput ? ' — ' + customerInput : ''} (${payLabelShort})`,
+        title: `فاتورة #${invNo}${customerInput ? ' — ' + customerInput : ''} (${modeShort} • ${payLabelShort})`,
         date: dateStr,
         invoiceId: inv.id
       });
@@ -2632,20 +2883,48 @@
     }
 
     function showReceipt(inv) {
+      activeReceiptInvId = inv.id;
+      const modeLbl = SALE_MODE_LABEL[inv.priceMode || 'retail'];
+      const modeBadgeCls = inv.priceMode === 'wholesale' ? 'pill-amber' : 'pill-green';
+      const totalReturned = (inv.returns || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+      const netAfterReturn = Math.max(0, Number(inv.total) - totalReturned);
+      const hasRemaining = (inv.lines || []).some(l => (Number(l.qty) - Number(l.returnedQty || 0)) > 0);
+
       document.getElementById('rcpHeading').textContent = `إيصال فاتورة #${inv.no}`;
-      const linesHTML = (inv.lines || []).map(l => `
-        <div class="receipt-row">
-          <span>${esc(l.name)} <span class="text-muted">× ${fmtNum(l.qty)}</span></span>
-          <strong style="direction:ltr;">${fmtMoney(l.price * l.qty)}</strong>
+      const linesHTML = (inv.lines || []).map(l => {
+        const ret = Number(l.returnedQty || 0);
+        return `
+          <div class="receipt-row">
+            <span>
+              ${esc(l.name)} <span class="text-muted">× ${fmtNum(l.qty)}</span>
+              ${ret > 0 ? `<span class="pill pill-amber" style="margin-right:4px;">مرتجع ${fmtNum(ret)}</span>` : ''}
+            </span>
+            <strong style="direction:ltr;">${fmtMoney(l.price * l.qty)}</strong>
+          </div>
+        `;
+      }).join('');
+
+      const returnsHTML = (inv.returns || []).length ? `
+        <div style="border-top:1px dashed var(--border,#cbd5d1); margin-top:8px; padding-top:8px;">
+          <div class="text-amber" style="font-size:12px; font-weight:700; margin-bottom:4px;">مرتجعات مسجلة:</div>
+          ${(inv.returns || []).map(r => `
+            <div class="receipt-row" style="font-size:12.5px;">
+              <span>${formatArabicDate(r.date)} • ${esc(r.reason || 'مرتجع')} (${esc(PAY_LABEL[r.method] || r.method)})</span>
+              <strong class="text-amber" style="direction:ltr;">−${fmtMoney(r.amount)}</strong>
+            </div>
+          `).join('')}
         </div>
-      `).join('');
+      ` : '';
 
       document.getElementById('receiptContent').innerHTML = `
         <div style="text-align:center; margin-bottom:10px;">
           <div style="font-size:16px; font-weight:800;">${esc(state.settings.bizName || 'دفتر حساباتي')}</div>
           ${state.settings.bizPhone ? `<div class="text-muted" style="font-size:12px;">${esc(state.settings.bizPhone)}</div>` : ''}
           <div class="text-muted" style="font-size:12px; margin-top:4px;">فاتورة #${inv.no} • ${formatArabicDate(inv.date)} ${esc(inv.time || '')}</div>
-          <div style="font-size:12.5px; margin-top:2px;">العميل: <strong>${esc(inv.customer || 'عميل نقدي')}</strong> • ${esc(PAY_LABEL[inv.payMethod] || inv.payMethod)}</div>
+          <div style="font-size:12.5px; margin-top:4px;">
+            العميل: <strong>${esc(inv.customer || 'عميل نقدي')}</strong> • ${esc(PAY_LABEL[inv.payMethod] || inv.payMethod)}
+            <span class="pill ${modeBadgeCls}" style="margin-right:4px;">${modeLbl}</span>
+          </div>
         </div>
         <div style="border-top:1px solid var(--border,#e2e8e5); padding-top:8px;">
           ${linesHTML}
@@ -2661,23 +2940,36 @@
           </div>
         ` : ''}
         <div class="receipt-total">
-          <span>الإجمالي</span>
-          <span class="text-green" style="direction:ltr;">${fmtMoney(inv.total)}</span>
+          <span>${totalReturned > 0 ? 'الإجمالي الأصلي' : 'الإجمالي'}</span>
+          <span class="${totalReturned > 0 ? 'text-muted' : 'text-green'}" style="direction:ltr;">${fmtMoney(inv.total)}</span>
         </div>
+        ${returnsHTML}
+        ${totalReturned > 0 ? `
+          <div class="receipt-total" style="margin-top:4px;">
+            <span>صافي الفاتورة بعد المرتجع</span>
+            <span class="text-green" style="direction:ltr;">${fmtMoney(netAfterReturn)}</span>
+          </div>
+        ` : ''}
         <div style="text-align:center; font-size:12px; color:var(--muted-foreground,#5f6f67); margin-top:10px;">شكراً لتعاملكم معنا ❤️</div>
       `;
+
+      const retBtn = document.getElementById('rcpReturnBtn');
+      if (retBtn) {
+        retBtn.style.display = hasRemaining ? 'inline-flex' : 'none';
+      }
 
       // WhatsApp text
       const waLines = (inv.lines || []).map(l => `- ${l.name} (${fmtNum(l.qty)} × ${fmtNum(l.price)}) = ${fmtMoney(l.price * l.qty)}`).join('\n');
       const waMsg = [
-        `🧾 فاتورة #${inv.no} — ${state.settings.bizName || 'دفتر حساباتي'}`,
+        `🧾 فاتورة #${inv.no} (${modeLbl}) — ${state.settings.bizName || 'دفتر حساباتي'}`,
         `التاريخ: ${inv.date} ${inv.time || ''}`,
         `العميل: ${inv.customer || 'عميل نقدي'}`,
         `الدفع: ${PAY_LABEL[inv.payMethod] || inv.payMethod}`,
         '---',
         waLines,
         Number(inv.discount) > 0 ? `الخصم: ${fmtMoney(inv.discount)}` : '',
-        `الإجمالي: ${fmtMoney(inv.total)}`,
+        totalReturned > 0 ? `المرتجع: −${fmtMoney(totalReturned)}` : '',
+        `${totalReturned > 0 ? 'صافي الإجمالي' : 'الإجمالي'}: ${fmtMoney(netAfterReturn)}`,
         'شكراً لتعاملكم معنا!'
       ].filter(Boolean).join('\n');
 
@@ -2688,6 +2980,170 @@
         : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
 
       openModal('receiptBackdrop');
+    }
+
+    /* ========== SALES RETURNS ENGINE ========== */
+    function openReturnModalFromReceipt() {
+      if (!activeReceiptInvId) return;
+      const inv = (state.invoices || []).find(x => x.id === activeReceiptInvId);
+      if (!inv) return;
+
+      returnDraft = (inv.lines || []).map((l, idx) => ({
+        lineIdx: idx,
+        itemId: l.itemId || null,
+        name: l.name,
+        unit: l.unit || 'قطعة',
+        price: Number(l.price),
+        cost: Number(l.cost || 0),
+        remaining: Math.max(0, Number(l.qty) - Number(l.returnedQty || 0)),
+        qty: 0
+      })).filter(d => d.remaining > 0);
+
+      if (!returnDraft.length) {
+        showToast('تم إرجاع كل أصناف الفاتورة بالفعل');
+        return;
+      }
+
+      document.getElementById('retModalTitle').textContent = `مرتجع فاتورة #${inv.no}`;
+      document.getElementById('retRestock').checked = true;
+      document.getElementById('retReason').value = '';
+      document.getElementById('retCustomer').value = inv.customer && inv.customer !== 'عميل نقدي' ? inv.customer : '';
+      setReturnMethod(inv.payMethod === 'credit' ? 'credit' : (inv.payMethod === 'transfer' ? 'transfer' : 'cash'));
+      renderReturnLines();
+      updateReturnSummary();
+      openModal('returnBackdrop');
+    }
+
+    function setReturnMethod(m) {
+      activeReturnMethod = m;
+      document.querySelectorAll('[data-retmethod]').forEach(b => b.classList.toggle('active', b.dataset.retmethod === m));
+      document.getElementById('retCustomerWrap').style.display = m === 'credit' ? 'block' : 'none';
+    }
+
+    function renderReturnLines() {
+      document.getElementById('returnLines').innerHTML = returnDraft.map((d, idx) => `
+        <div class="cart-line">
+          <div style="min-width:0; flex:1;">
+            <p class="tx-title">${esc(d.name)}</p>
+            <p class="tx-meta">${fmtMoney(d.price)} • المتاح للإرجاع: <strong>${fmtNum(d.remaining)} ${esc(d.unit)}</strong></p>
+          </div>
+          <div class="qty-stepper">
+            <button type="button" class="step-btn" onclick="changeRetQty(${idx}, -1)">−</button>
+            <span class="step-val">${fmtNum(d.qty)}</span>
+            <button type="button" class="step-btn" onclick="changeRetQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function changeRetQty(idx, delta) {
+      const d = returnDraft[idx];
+      if (!d) return;
+      d.qty = Math.min(d.remaining, Math.max(0, d.qty + delta));
+      renderReturnLines();
+      updateReturnSummary();
+    }
+
+    function returnAllRemaining() {
+      returnDraft.forEach(d => { d.qty = d.remaining; });
+      renderReturnLines();
+      updateReturnSummary();
+    }
+
+    function calcReturnAmounts(inv) {
+      const rawSubtotal = returnDraft.reduce((s, d) => s + d.price * d.qty, 0);
+      const ratio = Number(inv.subtotal) > 0 ? Number(inv.total) / Number(inv.subtotal) : 1;
+      const refund = Math.round(rawSubtotal * ratio * 100) / 100;
+      const costRev = returnDraft.reduce((s, d) => s + d.cost * d.qty, 0);
+      const profitRev = costRev > 0 ? Math.round((refund - costRev) * 100) / 100 : 0;
+      return { refund, costRev, profitRev };
+    }
+
+    function updateReturnSummary() {
+      const inv = (state.invoices || []).find(x => x.id === activeReceiptInvId);
+      if (!inv) return;
+      const { refund } = calcReturnAmounts(inv);
+      document.getElementById('retTotalAmount').textContent = fmtMoney(refund);
+    }
+
+    function submitReturn() {
+      const inv = (state.invoices || []).find(x => x.id === activeReceiptInvId);
+      if (!inv) return;
+      const chosen = returnDraft.filter(d => d.qty > 0);
+      if (!chosen.length) {
+        alert('اختار كمية صنف واحد على الأقل للإرجاع.');
+        return;
+      }
+      const customerName = document.getElementById('retCustomer').value.trim();
+      if (activeReturnMethod === 'credit' && !customerName) {
+        alert('اكتب اسم العميل لخصم المرتجع من حسابه في الديون.');
+        document.getElementById('retCustomer').focus();
+        return;
+      }
+
+      const restock = document.getElementById('retRestock').checked;
+      const reason = document.getElementById('retReason').value.trim() || 'مرتجع مبيعات';
+      const { refund, profitRev } = calcReturnAmounts(inv);
+      const dateStr = todayISO();
+
+      // Update invoice lines & inventory
+      chosen.forEach(d => {
+        const line = inv.lines[d.lineIdx];
+        if (line) {
+          line.returnedQty = Number(line.returnedQty || 0) + d.qty;
+        }
+        if (restock) {
+          let it = d.itemId ? state.items.find(x => x.id === d.itemId) : null;
+          if (!it) it = state.items.find(x => x.name.trim().toLowerCase() === d.name.trim().toLowerCase());
+          if (it) it.qty = Number(it.qty) + d.qty;
+        }
+      });
+
+      if (!Array.isArray(inv.returns)) inv.returns = [];
+      inv.returns.push({
+        id: uid(),
+        date: dateStr,
+        amount: refund,
+        profitReversal: profitRev,
+        method: activeReturnMethod,
+        reason,
+        restocked: restock,
+        items: chosen.map(d => ({ name: d.name, qty: d.qty }))
+      });
+
+      const methodShort = activeReturnMethod === 'cash' ? 'كاش' : (activeReturnMethod === 'transfer' ? 'تحويل' : 'خصم دين');
+      state.transactions.push({
+        id: uid(),
+        type: 'return',
+        amount: refund,
+        profitReversal: profitRev,
+        category: 'مرتجع فاتورة',
+        title: `مرتجع فاتورة #${inv.no} (${methodShort}) — ${reason}`,
+        date: dateStr,
+        invoiceId: inv.id
+      });
+
+      // Deduct from customer debt if credit refund
+      if (activeReturnMethod === 'credit') {
+        let existing = state.contacts.find(c => c.side === 'in' && c.name.trim().toLowerCase() === customerName.toLowerCase());
+        if (existing) {
+          existing.entries.push({ id: uid(), kind: 'payment', amount: refund, note: `مرتجع فاتورة #${inv.no}`, date: dateStr });
+        } else {
+          state.contacts.push({
+            id: uid(),
+            name: customerName,
+            phone: inv.phone || '',
+            side: 'in',
+            entries: [{ id: uid(), kind: 'payment', amount: refund, note: `مرتجع فاتورة #${inv.no}`, date: dateStr }]
+          });
+        }
+      }
+
+      persist();
+      closeModal('returnBackdrop');
+      renderAll();
+      showReceipt(inv);
+      showToast(`تم تسجيل مرتجع بقيمة ${fmtMoney(refund)}`);
     }
 
     function printReceipt() {
@@ -2714,8 +3170,10 @@
       const q = (document.getElementById('ledgerSearch').value || '').trim().toLowerCase();
 
       const monthItems = state.transactions.filter(t => (t.date || '').startsWith(month));
-      const saleSum = monthItems.filter(t => t.type === 'sale').reduce((s, t) => s + Number(t.amount), 0);
-      const expSum = monthItems.filter(t => t.type !== 'sale').reduce((s, t) => s + Number(t.amount), 0);
+      const saleGross = monthItems.filter(t => t.type === 'sale').reduce((s, t) => s + Number(t.amount), 0);
+      const retSum = monthItems.filter(t => t.type === 'return').reduce((s, t) => s + Number(t.amount), 0);
+      const saleSum = saleGross - retSum;
+      const expSum = monthItems.filter(t => isExpenseType(t.type)).reduce((s, t) => s + Number(t.amount), 0);
       const net = saleSum - expSum;
 
       document.getElementById('ledSaleSum').textContent = fmtNum(saleSum);
@@ -2725,7 +3183,7 @@
       netEl.className = 'mini-stat-val ' + (net >= 0 ? 'text-green' : 'text-red');
 
       const catTotals = {};
-      monthItems.filter(t => t.type !== 'sale').forEach(t => {
+      monthItems.filter(t => isExpenseType(t.type)).forEach(t => {
         catTotals[t.category] = (catTotals[t.category] || 0) + Number(t.amount);
       });
       const catEntries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
@@ -3102,18 +3560,19 @@
       const cur = state.settings.currency;
       const rows = [];
       rows.push(['--- الأصناف والمخزون ---']);
-      rows.push(['الاسم', 'الكود', 'التصنيف', 'الوحدة', 'سعر الشراء', 'سعر البيع', 'الكمية', 'قيمة المخزون']);
+      rows.push(['الاسم', 'الكود', 'التصنيف', 'الوحدة', 'سعر الشراء', 'سعر القطاعي', 'سعر الجملة', 'الكمية', 'قيمة المخزون']);
       state.items.forEach(it => {
-        rows.push([it.name, it.sku || '', it.category || '', it.unit || '', it.cost || 0, it.price, it.qty, Number(it.qty) * Number(it.cost || it.price)]);
+        rows.push([it.name, it.sku || '', it.category || '', it.unit || '', it.cost || 0, it.price, it.wholesalePrice || '', it.qty, Number(it.qty) * Number(it.cost || it.price)]);
       });
       rows.push([]);
-      rows.push(['--- المبيعات والمصاريف ---']);
+      rows.push(['--- المبيعات والمرتجعات والمصاريف ---']);
       rows.push(['التاريخ', 'النوع', 'التصنيف', 'الوصف', `المبلغ (${cur})`, `الربح (${cur})`]);
       state.transactions
         .slice()
         .sort((a, b) => b.date.localeCompare(a.date))
         .forEach(t => {
-          rows.push([t.date, TYPE_META[t.type]?.label || t.type, t.category, t.title, t.type === 'sale' ? t.amount : -t.amount, t.profit || 0]);
+          const prof = t.type === 'return' ? -Number(t.profitReversal || 0) : Number(t.profit || 0);
+          rows.push([t.date, TYPE_META[t.type]?.label || t.type, t.category, t.title, t.type === 'sale' ? t.amount : -t.amount, prof]);
         });
       rows.push([]);
       rows.push(['--- الديون والحسابات ---']);
